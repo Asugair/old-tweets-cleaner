@@ -167,7 +167,7 @@
     Max this run: <input type="number" id="oc_limit" placeholder="all" style="width:70px"><br>
     Pause after <input type="number" id="oc_batch" value="190" style="width:60px"> deletions for
     <input type="number" id="oc_pause" value="5" style="width:50px"> min
-    &nbsp; Resume after id: <input type="text" id="oc_resume" placeholder="auto" style="width:170px"><br>
+    &nbsp; Resume after id or skip first N: <input type="text" id="oc_resume" placeholder="auto" style="width:170px"><br>
     <button id="oc_preview">Preview</button>
     <button id="oc_start">Start</button>
     <button id="oc_stop">Stop</button>
@@ -239,7 +239,10 @@
     const resRaw = $('oc_resume').value.trim();
     if (resRaw && !/^\d+$/.test(resRaw)) return info('Resume id must be digits only.');
     const hasResume = resRaw !== '' || st.resumeId !== '0';
-    let doneId = resRaw || st.resumeId;      // highest id already processed
+    // A short number (up to 9 digits) means "skip the first N tweets of the list" (oldest first),
+    // handy when the saved progress was lost: N = tweets in the list minus tweets still on the profile.
+    const skipN = /^\d{1,9}$/.test(resRaw) ? Math.min(Number(resRaw), t.length) : -1;
+    let doneId = skipN > 0 ? t[skipN - 1] : (skipN === 0 ? '0' : (resRaw || st.resumeId));
     let i = posOf(t, doneId);
     const retry = st.failed.slice();
     const limitIn = Number($('oc_limit').value);
@@ -345,6 +348,8 @@
     // No saved progress but the oldest tweet is already gone: an earlier run deleted a prefix
     // of the list (oldest first). Binary search for where it stopped instead of re-checking
     // thousands of tweets one by one. A probe that finds a live tweet deletes it, which is fine.
+    // A probe that fails (a tweet X refuses to delete) says nothing about the boundary, so the
+    // next neighbours are tried before giving up on that position.
     async function findBoundary() {
       let lo = 1, hi = t.length;
       while (lo < hi && !halted && !stop && alive()) {

@@ -1,5 +1,8 @@
 # Old Tweets Cleaner
 
+**سكربت مجاني يحذف تغريداتك القديمة من متصفحك باستخدام أرشيف حسابك على X، مع احترام حدود المعدل واستئناف تلقائي.**
+**A free browser-console script that deletes your own old tweets using your X archive, with rate-limit handling and automatic resume.**
+
 [العربية](#العربية) · [English](#english)
 
 ---
@@ -29,7 +32,7 @@
 ### كيف يعمل
 
 - يستخرج الوقت من رقم كل تغريدة، ويحذف من الأقدم إلى الأحدث.
-- يحفظ آخر رقم عالجه مرتبطاً بحسابك، فيكمل من مكانه بعد تحديث الصفحة حتى لو اخترت ملفات أو تاريخاً مختلفاً. إذا ضاع التقدم المحفوظ، يبحث عن مكان توقفه بحوالي 17 طلباً بدل إعادة الفحص من البداية. وتوجد خانة **Resume after id** للاستئناف يدوياً.
+- يحفظ آخر رقم عالجه مرتبطاً بحسابك، فيكمل من مكانه بعد تحديث الصفحة حتى لو اخترت ملفات أو تاريخاً مختلفاً. إذا ضاع التقدم المحفوظ (مثلاً بتنظيف بيانات المتصفح)، اكتب في خانة **Resume after id or skip first N** رقماً قصيراً N لتخطي أول N تغريدة، وقيمته = عدد التغريدات في القائمة (من Preview) ناقص عدد التغريدات المتبقية في حسابك، ثم أنقص منه ألفاً للأمان. X تردّ بنجاح على تغريدة محذوفة مسبقاً، فلا يمكن للسكربت اكتشافها. إذا ضاع التقدم المحفوظ، يبحث عن مكان توقفه بحوالي 17 طلباً بدل إعادة الفحص من البداية. وتوجد خانة **Resume after id** للاستئناف يدوياً.
 - سجل أحداث ظاهر تحت الشريط (الانتظارات، التقدم، الأخطاء) لا يمسحه Preview.
 - يتوقف فوراً وبرسالة واضحة إذا رفضت X الجلسة، أو علّمت النشاط كآلي، أو غيّرت المعرّف الداخلي لطلب الحذف.
 
@@ -64,7 +67,7 @@ A script that deletes **your own** old tweets, everything before a cutoff date, 
 ### How it works
 
 - The timestamp is derived from each tweet id. Tweets are deleted oldest first.
-- The last processed id is saved per account, so it resumes after a page reload even if you pick different files or another date. If the saved progress is lost, it finds where it stopped with about 17 requests instead of re-checking from the start. A **Resume after id** field allows manual resume.
+- The last processed id is saved per account, so it resumes after a page reload even if you pick different files or another date. If saved progress is lost (e.g. browser data cleared), type a short number N in **Resume after id or skip first N** to skip the first N tweets: N = tweets in the list (from Preview) minus tweets still on your profile, minus about 1000 for safety. X answers success for an already deleted tweet, so the script cannot detect them. If the saved progress is lost, it finds where it stopped with about 17 requests instead of re-checking from the start. A **Resume after id** field allows manual resume.
 - An event log under the bar (waits, progress, errors) is not cleared by Preview.
 - It stops immediately with a clear message if X rejects the session, flags the activity as automated, or changes the internal query id of the delete request.
 
